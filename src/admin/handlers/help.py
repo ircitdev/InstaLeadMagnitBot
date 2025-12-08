@@ -1,4 +1,4 @@
-"""Handler for help command - opens WebApp with documentation."""
+"""Handler for tutor command - opens WebApp with documentation."""
 
 from telegram import Update, WebAppInfo, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
@@ -8,8 +8,8 @@ from src.admin.handlers.common import is_admin
 HELP_URL = "https://tools.uspeshnyy.ru/UspInstaLeadMagnit/help"
 
 
-async def help_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Handle /help command - open help page in Telegram WebApp."""
+async def tutor_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Handle /tutor command - open help page in Telegram WebApp."""
     if not is_admin(update, context):
         await update.message.reply_text("Доступ запрещен.")
         return

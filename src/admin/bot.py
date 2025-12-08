@@ -116,7 +116,7 @@ class AdminBot:
 
         # Common commands
         app.add_handler(CommandHandler("start", start_handler))
-        app.add_handler(CommandHandler("help", help.help_handler))
+        app.add_handler(CommandHandler("tutor", help.tutor_handler))
         app.add_handler(CommandHandler("status", status_handler))
 
         # Post commands
@@ -164,7 +164,7 @@ class AdminBot:
         commands = [
             # Основные
             BotCommand("start", "Показать меню"),
-            BotCommand("help", "Справка по командам"),
+            BotCommand("tutor", "Справка по командам"),
             BotCommand("status", "Статус бота и статистика"),
             # Посты
             BotCommand("posts", "Список отслеживаемых постов"),
