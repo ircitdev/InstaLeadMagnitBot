@@ -137,12 +137,29 @@ class Application:
             broadcast_manager=self.broadcast_manager,
         )
 
-        # Log startup event
+        # Log startup event and sync settings
         if self.sheets_logger:
             await self.sheets_logger.log_event("startup", "Bot started", "All components initialized")
+            # Sync settings to Google Sheets
+            await self._sync_settings_to_sheets()
 
         logger.success("Application initialized successfully")
         return True
+
+    async def _sync_settings_to_sheets(self) -> None:
+        """Sync current settings to Google Sheets."""
+        if not self.sheets_logger:
+            return
+
+        try:
+            posts = await self.repository.get_all_posts()
+            keywords = await self.repository.get_all_keywords()
+            templates = await self.repository.get_all_templates()
+            rules = await self.repository.get_all_rules()
+
+            await self.sheets_logger.sync_settings(posts, keywords, templates, rules)
+        except Exception as e:
+            logger.error(f"Failed to sync settings to sheets: {e}")
 
     async def run(self) -> None:
         """Run all components."""

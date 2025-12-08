@@ -172,6 +172,39 @@
             border: none;
         }
 
+        /* Menu buttons preview */
+        .menu-preview {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .menu-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: linear-gradient(90deg, rgba(131, 58, 180, 0.1), rgba(253, 29, 29, 0.1));
+            border: 1px solid rgba(131, 58, 180, 0.2);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: #833AB4;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(131, 58, 180, 0.2);
+            background: linear-gradient(90deg, rgba(131, 58, 180, 0.15), rgba(253, 29, 29, 0.15));
+        }
+
+        .menu-btn-icon {
+            font-size: 1.1rem;
+        }
+
         /* Commands */
         .command {
             padding: 14px 0;
@@ -297,6 +330,30 @@
             line-height: 1.5;
         }
 
+        /* Info box */
+        .info-box {
+            background: linear-gradient(90deg, rgba(131, 58, 180, 0.08), rgba(253, 29, 29, 0.08));
+            border: 1px solid rgba(131, 58, 180, 0.2);
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin: 15px 0;
+        }
+
+        .info-box-title {
+            font-weight: 600;
+            color: #833AB4;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-box-content {
+            font-size: 0.9rem;
+            color: var(--text-medium);
+            line-height: 1.6;
+        }
+
         /* Footer */
         .footer {
             text-align: center;
@@ -373,6 +430,16 @@
                 height: 32px;
                 font-size: 0.9rem;
             }
+
+            .menu-preview {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+
+            .menu-btn {
+                padding: 10px 12px;
+                font-size: 0.8rem;
+            }
         }
 
         /* Scroll animation observer indicator */
@@ -394,8 +461,53 @@
         </header>
 
         <div class="sections">
-            <!-- Как это работает -->
+            <!-- Быстрый старт -->
             <div class="section" data-delay="1">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-icon">🎯</span>
+                    <span class="section-title">Быстрый старт</span>
+                    <span class="section-toggle">▼</span>
+                </div>
+                <div class="section-content">
+                    <div class="info-box">
+                        <div class="info-box-title">
+                            <span>💡</span> Новый интерфейс
+                        </div>
+                        <div class="info-box-content">
+                            Теперь управление ботом стало проще! Отправьте <strong>/start</strong> и используйте кнопки меню для навигации. Все команды доступны через удобные кнопки.
+                        </div>
+                    </div>
+
+                    <p style="margin-bottom: 15px; color: var(--text-medium);">Главное меню <strong>/start</strong>:</p>
+
+                    <div class="menu-preview">
+                        <div class="menu-btn"><span class="menu-btn-icon">📊</span> Статус</div>
+                        <div class="menu-btn"><span class="menu-btn-icon">📝</span> Посты</div>
+                        <div class="menu-btn"><span class="menu-btn-icon">🔑</span> Слова</div>
+                        <div class="menu-btn"><span class="menu-btn-icon">📋</span> Шаблоны</div>
+                        <div class="menu-btn"><span class="menu-btn-icon">⚙️</span> Правила</div>
+                        <div class="menu-btn"><span class="menu-btn-icon">👋</span> Приветствие</div>
+                        <div class="menu-btn"><span class="menu-btn-icon">📢</span> Рассылки</div>
+                        <div class="menu-btn"><span class="menu-btn-icon">📖</span> Справка</div>
+                    </div>
+
+                    <div class="command">
+                        <div class="command-name">/start</div>
+                        <div class="command-desc">Главное меню с кнопками навигации</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/pause</div>
+                        <div class="command-desc">Быстрая остановка бота</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/resume</div>
+                        <div class="command-desc">Быстрое возобновление работы</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Как это работает -->
+            <div class="section" data-delay="2">
                 <div class="section-header" onclick="toggleSection(this)">
                     <span class="section-icon">🚀</span>
                     <span class="section-title">Как это работает</span>
@@ -443,16 +555,17 @@
             </div>
 
             <!-- Посты -->
-            <div class="section" data-delay="2">
+            <div class="section" data-delay="3">
                 <div class="section-header" onclick="toggleSection(this)">
                     <span class="section-icon">📱</span>
                     <span class="section-title">Посты</span>
                     <span class="section-toggle">▼</span>
                 </div>
                 <div class="section-content">
-                    <div class="command">
-                        <div class="command-name">/posts</div>
-                        <div class="command-desc">Показать список всех отслеживаемых постов с их статусом (ВКЛ/ВЫКЛ)</div>
+                    <div class="info-box">
+                        <div class="info-box-content">
+                            Нажмите <strong>📝 Посты</strong> в меню → <strong>Список постов</strong> или <strong>Добавить пост</strong>
+                        </div>
                     </div>
                     <div class="command">
                         <div class="command-name">/add_post &lt;url&gt;</div>
@@ -461,23 +574,24 @@
                     </div>
                     <div class="command">
                         <div class="command-name">/remove_post &lt;id&gt;</div>
-                        <div class="command-desc">Включить/выключить мониторинг поста по его ID</div>
+                        <div class="command-desc">Удалить пост по его ID</div>
                         <div class="command-example">/remove_post 1</div>
                     </div>
                 </div>
             </div>
 
             <!-- Ключевые слова -->
-            <div class="section" data-delay="3">
+            <div class="section" data-delay="1">
                 <div class="section-header" onclick="toggleSection(this)">
                     <span class="section-icon">🔑</span>
                     <span class="section-title">Ключевые слова</span>
                     <span class="section-toggle">▼</span>
                 </div>
                 <div class="section-content">
-                    <div class="command">
-                        <div class="command-name">/keywords</div>
-                        <div class="command-desc">Показать все ключевые слова-триггеры</div>
+                    <div class="info-box">
+                        <div class="info-box-content">
+                            Нажмите <strong>🔑 Слова</strong> в меню → <strong>Список слов</strong> или <strong>Добавить слово</strong>
+                        </div>
                     </div>
                     <div class="command">
                         <div class="command-name">/add_keyword &lt;слово&gt; [тип]</div>
@@ -491,22 +605,23 @@
                     </div>
                     <div class="command">
                         <div class="command-name">/remove_keyword &lt;id&gt;</div>
-                        <div class="command-desc">Включить/выключить ключевое слово</div>
+                        <div class="command-desc">Удалить ключевое слово</div>
                     </div>
                 </div>
             </div>
 
             <!-- Шаблоны -->
-            <div class="section" data-delay="1">
+            <div class="section" data-delay="2">
                 <div class="section-header" onclick="toggleSection(this)">
                     <span class="section-icon">📝</span>
                     <span class="section-title">Шаблоны сообщений</span>
                     <span class="section-toggle">▼</span>
                 </div>
                 <div class="section-content">
-                    <div class="command">
-                        <div class="command-name">/templates</div>
-                        <div class="command-desc">Показать все шаблоны сообщений</div>
+                    <div class="info-box">
+                        <div class="info-box-content">
+                            Нажмите <strong>📋 Шаблоны</strong> в меню → <strong>Список шаблонов</strong> или <strong>Создать шаблон</strong>
+                        </div>
                     </div>
                     <div class="command">
                         <div class="command-name">/add_template &lt;имя&gt; | &lt;текст&gt;</div>
@@ -526,16 +641,17 @@
             </div>
 
             <!-- Правила -->
-            <div class="section" data-delay="2">
+            <div class="section" data-delay="3">
                 <div class="section-header" onclick="toggleSection(this)">
                     <span class="section-icon">⚙️</span>
                     <span class="section-title">Правила</span>
                     <span class="section-toggle">▼</span>
                 </div>
                 <div class="section-content">
-                    <div class="command">
-                        <div class="command-name">/rules</div>
-                        <div class="command-desc">Показать все правила автоответов</div>
+                    <div class="info-box">
+                        <div class="info-box-content">
+                            Нажмите <strong>⚙️ Правила</strong> в меню → <strong>Список правил</strong> или <strong>Создать правило</strong>
+                        </div>
                     </div>
                     <div class="command">
                         <div class="command-name">/add_rule &lt;keyword_id&gt; &lt;template_id&gt; [post_id]</div>
@@ -551,16 +667,17 @@
             </div>
 
             <!-- Приветствия -->
-            <div class="section" data-delay="3">
+            <div class="section" data-delay="1">
                 <div class="section-header" onclick="toggleSection(this)">
                     <span class="section-icon">👋</span>
                     <span class="section-title">Приветствия новых подписчиков</span>
                     <span class="section-toggle">▼</span>
                 </div>
                 <div class="section-content">
-                    <div class="command">
-                        <div class="command-name">/welcome</div>
-                        <div class="command-desc">Показать настройки приветственных сообщений</div>
+                    <div class="info-box">
+                        <div class="info-box-content">
+                            Нажмите <strong>👋 Приветствие</strong> в меню для управления автоприветствиями
+                        </div>
                     </div>
                     <div class="command">
                         <div class="command-name">/set_welcome &lt;текст&gt;</div>
@@ -570,28 +687,21 @@
                         </div>
                         <div class="command-example">/set_welcome Привет, {username}! Спасибо за подписку!</div>
                     </div>
-                    <div class="command">
-                        <div class="command-name">/toggle_welcome</div>
-                        <div class="command-desc">Включить/выключить автоматические приветствия</div>
-                    </div>
                 </div>
             </div>
 
             <!-- Рассылки -->
-            <div class="section" data-delay="1">
+            <div class="section" data-delay="2">
                 <div class="section-header" onclick="toggleSection(this)">
                     <span class="section-icon">📤</span>
                     <span class="section-title">Массовые рассылки</span>
                     <span class="section-toggle">▼</span>
                 </div>
                 <div class="section-content">
-                    <div class="command">
-                        <div class="command-name">/broadcasts</div>
-                        <div class="command-desc">Показать список всех рассылок</div>
-                    </div>
-                    <div class="command">
-                        <div class="command-name">/segments</div>
-                        <div class="command-desc">Показать доступные сегменты пользователей с количеством</div>
+                    <div class="info-box">
+                        <div class="info-box-content">
+                            Нажмите <strong>📢 Рассылки</strong> в меню → <strong>Список рассылок</strong>, <strong>Сегменты</strong> или <strong>Создать рассылку</strong>
+                        </div>
                     </div>
                     <div class="command">
                         <div class="command-name">/broadcast &lt;тип&gt; | &lt;имя&gt; | &lt;сообщение&gt;</div>
@@ -623,29 +733,27 @@
                 </div>
             </div>
 
-            <!-- Управление -->
-            <div class="section" data-delay="2">
+            <!-- Переменные -->
+            <div class="section" data-delay="3">
                 <div class="section-header" onclick="toggleSection(this)">
-                    <span class="section-icon">🎛️</span>
-                    <span class="section-title">Управление ботом</span>
+                    <span class="section-icon">🔤</span>
+                    <span class="section-title">Переменные для шаблонов</span>
                     <span class="section-toggle">▼</span>
                 </div>
                 <div class="section-content">
                     <div class="command">
-                        <div class="command-name">/status</div>
-                        <div class="command-desc">Показать статус бота и статистику: посты, слова, шаблоны, отправленные сообщения</div>
+                        <div class="command-vars" style="margin: 0;">
+                            <span class="var-tag">{username}</span> — имя пользователя Instagram<br><br>
+                            <span class="var-tag">{post_url}</span> — ссылка на пост с комментарием<br><br>
+                            <span class="var-tag">{keyword}</span> — ключевое слово, которое сработало
+                        </div>
                     </div>
-                    <div class="command">
-                        <div class="command-name">/pause</div>
-                        <div class="command-desc">Приостановить работу бота (мониторинг и отправка)</div>
-                    </div>
-                    <div class="command">
-                        <div class="command-name">/resume</div>
-                        <div class="command-desc">Возобновить работу бота</div>
-                    </div>
-                    <div class="command">
-                        <div class="command-name">/help</div>
-                        <div class="command-desc">Открыть эту справку</div>
+                    <div class="command-example" style="margin-top: 15px;">
+Привет, {username}! 👋
+
+Спасибо за интерес! Вот твой гайд: link.com
+
+Если будут вопросы — пиши!
                     </div>
                 </div>
             </div>

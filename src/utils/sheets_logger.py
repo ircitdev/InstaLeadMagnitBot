@@ -20,6 +20,7 @@ class GoogleSheetsLogger:
     TAB_COMMENTS = "Comments"
     TAB_ERRORS = "Errors"
     TAB_BROADCASTS = "Broadcasts"
+    TAB_SETTINGS = "Settings"
 
     def __init__(
         self,
@@ -352,3 +353,161 @@ class GoogleSheetsLogger:
                 ],
             )
         )
+
+    async def sync_settings(
+        self,
+        posts: list,
+        keywords: list,
+        templates: list,
+        rules: list,
+    ) -> None:
+        """Sync all settings to the Settings sheet.
+
+        This creates a dashboard-style view of current bot configuration.
+
+        Args:
+            posts: List of Post objects
+            keywords: List of Keyword objects
+            templates: List of MessageTemplate objects
+            rules: List of Rule objects
+        """
+        if not self._initialized:
+            return
+
+        try:
+            loop = asyncio.get_event_loop()
+            await loop.run_in_executor(
+                None, self._sync_settings_sync, posts, keywords, templates, rules
+            )
+            logger.info("Settings synced to Google Sheets")
+        except Exception as e:
+            logger.error(f"Failed to sync settings: {e}")
+
+    def _sync_settings_sync(
+        self,
+        posts: list,
+        keywords: list,
+        templates: list,
+        rules: list,
+    ) -> None:
+        """Sync settings to sheet (sync version)."""
+        existing = [ws.title for ws in self._spreadsheet.worksheets()]
+
+        # Create or get Settings sheet
+        if self.TAB_SETTINGS not in existing:
+            worksheet = self._spreadsheet.add_worksheet(
+                title=self.TAB_SETTINGS, rows=200, cols=10
+            )
+        else:
+            worksheet = self._spreadsheet.worksheet(self.TAB_SETTINGS)
+
+        # Clear existing content
+        worksheet.clear()
+
+        # Build all data rows
+        all_rows = []
+
+        # Header row with timestamp
+        all_rows.append([f"Обновлено: {self._timestamp()}", "", "", "", ""])
+        all_rows.append(["", "", "", "", ""])
+
+        # === POSTS SECTION ===
+        all_rows.append(["ПОСТЫ", "", "", "", ""])
+        all_rows.append(["ID", "Instagram ID", "URL", "Статус", "Добавлен"])
+
+        if posts:
+            for p in posts:
+                status = "Активен" if p.is_active else "Неактивен"
+                created = p.created_at.strftime("%Y-%m-%d %H:%M") if p.created_at else ""
+                all_rows.append([
+                    str(p.id),
+                    p.instagram_id,
+                    p.url or "",
+                    status,
+                    created,
+                ])
+        else:
+            all_rows.append(["Нет постов", "", "", "", ""])
+
+        all_rows.append(["", "", "", "", ""])
+
+        # === KEYWORDS SECTION ===
+        all_rows.append(["КЛЮЧЕВЫЕ СЛОВА", "", "", "", ""])
+        all_rows.append(["ID", "Слово", "Тип", "Статус", ""])
+
+        if keywords:
+            for kw in keywords:
+                status = "Активно" if kw.is_active else "Неактивно"
+                match_type = kw.match_type.value if hasattr(kw.match_type, 'value') else str(kw.match_type)
+                all_rows.append([
+                    str(kw.id),
+                    kw.word,
+                    match_type,
+                    status,
+                    "",
+                ])
+        else:
+            all_rows.append(["Нет ключевых слов", "", "", "", ""])
+
+        all_rows.append(["", "", "", "", ""])
+
+        # === TEMPLATES SECTION ===
+        all_rows.append(["ШАБЛОНЫ", "", "", "", ""])
+        all_rows.append(["ID", "Название", "Текст (превью)", "", ""])
+
+        if templates:
+            for t in templates:
+                preview = t.content[:50] + "..." if len(t.content) > 50 else t.content
+                all_rows.append([
+                    str(t.id),
+                    t.name,
+                    preview,
+                    "",
+                    "",
+                ])
+        else:
+            all_rows.append(["Нет шаблонов", "", "", "", ""])
+
+        all_rows.append(["", "", "", "", ""])
+
+        # === RULES SECTION ===
+        all_rows.append(["ПРАВИЛА", "", "", "", ""])
+        all_rows.append(["ID", "Слово ID", "Шаблон ID", "Пост ID", "Статус"])
+
+        if rules:
+            for r in rules:
+                status = "Активно" if r.is_active else "Неактивно"
+                post_id = str(r.post_id) if r.post_id else "Все"
+                all_rows.append([
+                    str(r.id),
+                    str(r.keyword_id),
+                    str(r.template_id),
+                    post_id,
+                    status,
+                ])
+        else:
+            all_rows.append(["Нет правил", "", "", "", ""])
+
+        # Write all data at once
+        worksheet.update(f'A1:E{len(all_rows)}', all_rows)
+
+        # Format headers (bold section titles)
+        try:
+            worksheet.format('A1', {'textFormat': {'bold': True}})
+            worksheet.format('A3', {'textFormat': {'bold': True}, 'backgroundColor': {'red': 0.9, 'green': 0.9, 'blue': 1}})
+            # Find and format other section headers
+            for i, row in enumerate(all_rows, 1):
+                if row[0] in ["ПОСТЫ", "КЛЮЧЕВЫЕ СЛОВА", "ШАБЛОНЫ", "ПРАВИЛА"]:
+                    worksheet.format(f'A{i}:E{i}', {
+                        'textFormat': {'bold': True},
+                        'backgroundColor': {'red': 0.9, 'green': 0.95, 'blue': 1}
+                    })
+                elif row[0] in ["ID"] and row[1] in ["Shortcode", "Слово", "Название", "Слово ID"]:
+                    worksheet.format(f'A{i}:E{i}', {
+                        'textFormat': {'bold': True},
+                        'backgroundColor': {'red': 0.95, 'green': 0.95, 'blue': 0.95}
+                    })
+        except Exception:
+            pass  # Formatting is optional
+
+        self._sheets[self.TAB_SETTINGS] = worksheet

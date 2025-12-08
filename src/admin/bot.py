@@ -6,8 +6,8 @@ from loguru import logger
 from telegram import BotCommand
 from telegram.ext import Application, CommandHandler
 
-from src.admin.handlers import broadcasts, control, keywords, posts, rules, templates, welcome, help
-from src.admin.handlers.common import start_handler, status_handler
+from src.admin.handlers import broadcasts, control, keywords, posts, rules, templates, welcome
+from src.admin.handlers.menu import start_menu_handler, get_menu_handlers
 
 if TYPE_CHECKING:
     from src.core.matcher import KeywordMatcher
@@ -114,84 +114,50 @@ class AdminBot:
         """Register all command handlers."""
         app = self.application
 
-        # Common commands
-        app.add_handler(CommandHandler("start", start_handler))
-        app.add_handler(CommandHandler("tutor", help.tutor_handler))
-        app.add_handler(CommandHandler("status", status_handler))
+        # Main menu command (with inline buttons)
+        app.add_handler(CommandHandler("start", start_menu_handler))
 
-        # Post commands
-        app.add_handler(CommandHandler("posts", posts.list_posts))
+        # Menu callback handlers (inline buttons)
+        for handler in get_menu_handlers():
+            app.add_handler(handler)
+
+        # Command handlers (still work directly)
+        # Posts
         app.add_handler(CommandHandler("add_post", posts.add_post))
         app.add_handler(CommandHandler("remove_post", posts.remove_post))
 
-        # Keyword commands
-        app.add_handler(CommandHandler("keywords", keywords.list_keywords))
+        # Keywords
         app.add_handler(CommandHandler("add_keyword", keywords.add_keyword))
         app.add_handler(CommandHandler("remove_keyword", keywords.remove_keyword))
 
-        # Template commands
-        app.add_handler(CommandHandler("templates", templates.list_templates))
+        # Templates
         app.add_handler(CommandHandler("add_template", templates.add_template))
         app.add_handler(CommandHandler("preview_template", templates.preview_template))
 
-        # Rule commands
-        app.add_handler(CommandHandler("rules", rules.list_rules))
+        # Rules
         app.add_handler(CommandHandler("add_rule", rules.add_rule))
         app.add_handler(CommandHandler("toggle_rule", rules.toggle_rule))
 
-        # Control commands
-        app.add_handler(CommandHandler("pause", control.pause_bot))
-        app.add_handler(CommandHandler("resume", control.resume_bot))
-
-        # Welcome commands
-        app.add_handler(CommandHandler("welcome", welcome.welcome_status))
+        # Welcome
         app.add_handler(CommandHandler("set_welcome", welcome.set_welcome))
-        app.add_handler(CommandHandler("toggle_welcome", welcome.toggle_welcome))
 
-        # Broadcast commands
-        app.add_handler(CommandHandler("broadcasts", broadcasts.list_broadcasts))
+        # Broadcasts
         app.add_handler(CommandHandler("broadcast", broadcasts.create_broadcast))
         app.add_handler(CommandHandler("broadcast_status", broadcasts.broadcast_status))
         app.add_handler(CommandHandler("pause_broadcast", broadcasts.pause_broadcast))
         app.add_handler(CommandHandler("resume_broadcast", broadcasts.resume_broadcast))
         app.add_handler(CommandHandler("cancel_broadcast", broadcasts.cancel_broadcast))
-        app.add_handler(CommandHandler("segments", broadcasts.list_segments))
+
+        # Control
+        app.add_handler(CommandHandler("pause", control.pause_bot))
+        app.add_handler(CommandHandler("resume", control.resume_bot))
 
         logger.debug("Telegram handlers registered")
 
     async def _set_bot_commands(self) -> None:
-        """Set bot menu commands for admins."""
+        """Set bot menu commands for admins (simplified)."""
         commands = [
-            # Основные
-            BotCommand("start", "Показать меню"),
-            BotCommand("tutor", "Справка по командам"),
-            BotCommand("status", "Статус бота и статистика"),
-            # Посты
-            BotCommand("posts", "Список отслеживаемых постов"),
-            BotCommand("add_post", "Добавить пост"),
-            BotCommand("remove_post", "Удалить пост"),
-            # Ключевые слова
-            BotCommand("keywords", "Список ключевых слов"),
-            BotCommand("add_keyword", "Добавить триггер"),
-            BotCommand("remove_keyword", "Удалить слово"),
-            # Шаблоны
-            BotCommand("templates", "Список шаблонов"),
-            BotCommand("add_template", "Создать шаблон"),
-            BotCommand("preview_template", "Предпросмотр"),
-            # Правила
-            BotCommand("rules", "Список правил"),
-            BotCommand("add_rule", "Создать правило"),
-            BotCommand("toggle_rule", "Вкл/выкл правило"),
-            # Приветствия
-            BotCommand("welcome", "Настройки приветствий"),
-            BotCommand("set_welcome", "Установить приветствие"),
-            BotCommand("toggle_welcome", "Вкл/выкл приветствия"),
-            # Рассылки
-            BotCommand("broadcasts", "Список рассылок"),
-            BotCommand("segments", "Сегменты пользователей"),
-            BotCommand("broadcast", "Создать рассылку"),
-            BotCommand("broadcast_status", "Статус рассылки"),
-            # Управление
+            BotCommand("start", "Главное меню"),
             BotCommand("pause", "Приостановить бота"),
             BotCommand("resume", "Возобновить работу"),
         ]
