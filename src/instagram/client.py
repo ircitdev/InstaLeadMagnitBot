@@ -174,3 +174,49 @@ class InstagramClient:
             logger.info("Logged out from Instagram")
         except Exception as e:
             logger.error(f"Error during logout: {e}")
+
+    async def check_session_valid(self) -> tuple[bool, str]:
+        """Check if current session is valid.
+
+        Returns:
+            Tuple of (is_valid, status_message)
+        """
+        try:
+            await self._run_sync(self.client.get_timeline_feed)
+            return True, f"✅ Сессия активна\n👤 Аккаунт: @{self.username}"
+        except Exception as e:
+            self._is_logged_in = False
+            return False, f"❌ Сессия невалидна\n👤 Аккаунт: @{self.username}\n⚠️ Ошибка: {str(e)[:100]}"
+
+    async def recreate_session(self) -> tuple[bool, str]:
+        """Delete old session and create new one.
+
+        Returns:
+            Tuple of (success, status_message)
+        """
+        try:
+            # Delete old session file
+            if self.session_file.exists():
+                self.session_file.unlink()
+                logger.info("Old session file deleted")
+
+            # Create new client
+            self.client = Client()
+            self.client.delay_range = [1, 3]
+
+            # Fresh login
+            logger.info("Performing fresh login...")
+            await self._run_sync(partial(self.client.login, self.username, self.password))
+
+            # Save new session
+            self.client.dump_settings(str(self.session_file))
+            self._is_logged_in = True
+
+            logger.success("Session recreated successfully")
+            return True, f"✅ Сессия пересоздана!\n👤 Аккаунт: @{self.username}"
+        except ChallengeRequired as e:
+            logger.error(f"Instagram verification required: {e}")
+            return False, f"❌ Требуется верификация Instagram\n⚠️ Войдите в аккаунт через браузер и пройдите проверку"
+        except Exception as e:
+            logger.error(f"Session recreate error: {e}")
+            return False, f"❌ Ошибка пересоздания сессии\n⚠️ {str(e)[:150]}"

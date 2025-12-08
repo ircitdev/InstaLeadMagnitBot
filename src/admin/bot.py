@@ -6,7 +6,7 @@ from loguru import logger
 from telegram import BotCommand
 from telegram.ext import Application, CommandHandler
 
-from src.admin.handlers import broadcasts, control, keywords, posts, rules, templates, welcome
+from src.admin.handlers import broadcasts, control, keywords, posts, rules, templates, welcome, instagram
 from src.admin.handlers.menu import start_menu_handler, get_menu_handlers
 
 if TYPE_CHECKING:
@@ -152,6 +152,11 @@ class AdminBot:
         app.add_handler(CommandHandler("pause", control.pause_bot))
         app.add_handler(CommandHandler("resume", control.resume_bot))
 
+        # Instagram session management
+        app.add_handler(CommandHandler("instahow", instagram.instahow_handler))
+        for handler in instagram.get_instagram_handlers():
+            app.add_handler(handler)
+
         logger.debug("Telegram handlers registered")
 
     async def _set_bot_commands(self) -> None:
@@ -160,6 +165,7 @@ class AdminBot:
             BotCommand("start", "Главное меню"),
             BotCommand("pause", "Приостановить бота"),
             BotCommand("resume", "Возобновить работу"),
+            BotCommand("instahow", "Подключение к инсте"),
         ]
 
         await self.application.bot.set_my_commands(commands)

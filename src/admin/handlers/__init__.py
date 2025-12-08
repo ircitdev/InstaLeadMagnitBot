@@ -1,6 +1,6 @@
 """Telegram bot command handlers."""
 
-from . import control, keywords, posts, rules, templates
+from . import control, keywords, posts, rules, templates, instagram
 from .common import start_handler, status_handler
 
 __all__ = [
@@ -11,4 +11,5 @@ __all__ = [
     "templates",
     "rules",
     "control",
+    "instagram",
 ]

@@ -130,6 +130,7 @@ python run.py
 | `/start` | Главное меню с кнопками |
 | `/pause` | Приостановить мониторинг |
 | `/resume` | Возобновить мониторинг |
+| `/instahow` | Проверка подключения к Instagram |
 
 ### Навигация
 
@@ -231,6 +232,7 @@ InstaLeadMagnitBot/
 │   │       ├── control.py
 │   │       ├── welcome.py
 │   │       ├── broadcasts.py
+│   │       ├── instagram.py     # Управление сессией Instagram
 │   │       └── help.py          # WebApp справка
 │   └── utils/
 │       ├── helpers.py           # Утилиты
