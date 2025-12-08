@@ -3,7 +3,7 @@
 import asyncio
 from collections import deque
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 from loguru import logger
 
@@ -11,6 +11,7 @@ from src.utils.helpers import random_delay
 
 if TYPE_CHECKING:
     from src.database.repository import Repository
+    from src.utils.sheets_logger import GoogleSheetsLogger
     from .client import InstagramClient
 
 
@@ -35,6 +36,7 @@ class DirectMessenger:
         delay_min: int = 30,
         delay_max: int = 60,
         max_per_hour: int = 50,
+        sheets_logger: Optional["GoogleSheetsLogger"] = None,
     ):
         """Initialize messenger.
 
@@ -44,12 +46,14 @@ class DirectMessenger:
             delay_min: Minimum delay between messages (seconds)
             delay_max: Maximum delay between messages (seconds)
             max_per_hour: Maximum messages per hour
+            sheets_logger: Google Sheets logger (optional)
         """
         self.client = client
         self.repository = repository
         self.delay_min = delay_min
         self.delay_max = delay_max
         self.max_per_hour = max_per_hour
+        self.sheets_logger = sheets_logger
 
         self._queue: deque[MessageTask] = deque()
         self._is_running = False
@@ -124,6 +128,17 @@ class DirectMessenger:
                 status=status,
             )
 
+            # Log to Google Sheets
+            if self.sheets_logger:
+                await self.sheets_logger.log_sent_message(
+                    username=task.username,
+                    user_id=task.user_id,
+                    post_id=task.post_id,
+                    rule_id=task.rule_id,
+                    status=status,
+                    message_preview=task.message[:100],
+                )
+
             if success:
                 logger.success(f"Message sent to {task.username}")
             else:
@@ -138,6 +153,16 @@ class DirectMessenger:
                 rule_id=task.rule_id,
                 status="failed",
             )
+            # Log error to Google Sheets
+            if self.sheets_logger:
+                await self.sheets_logger.log_sent_message(
+                    username=task.username,
+                    user_id=task.user_id,
+                    post_id=task.post_id,
+                    rule_id=task.rule_id,
+                    status="failed",
+                    message_preview=task.message[:100],
+                )
 
     @property
     def queue_size(self) -> int:

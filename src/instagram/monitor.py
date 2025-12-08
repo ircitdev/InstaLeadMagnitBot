@@ -9,6 +9,7 @@ from loguru import logger
 if TYPE_CHECKING:
     from src.core.matcher import KeywordMatcher
     from src.database.repository import Repository
+    from src.utils.sheets_logger import GoogleSheetsLogger
     from .client import InstagramClient
 
 
@@ -33,6 +34,7 @@ class CommentMonitor:
         repository: "Repository",
         matcher: "KeywordMatcher",
         check_interval: int = 60,
+        sheets_logger: Optional["GoogleSheetsLogger"] = None,
     ):
         """Initialize comment monitor.
 
@@ -41,11 +43,13 @@ class CommentMonitor:
             repository: Database repository
             matcher: Keyword matcher
             check_interval: Seconds between comment checks
+            sheets_logger: Google Sheets logger (optional)
         """
         self.client = client
         self.repository = repository
         self.matcher = matcher
         self.check_interval = check_interval
+        self.sheets_logger = sheets_logger
         self._is_running = False
         self._is_paused = False
         self._on_match_callback: Optional[Callable[[CommentData, int], Awaitable[None]]] = None
@@ -147,15 +151,26 @@ class CommentMonitor:
                 text=comment.text, post_id=post.id
             )
 
-            if matched_rule:
-                user_id = str(comment.user.pk)
+            user_id = str(comment.user.pk)
+            username = comment.user.username
 
+            if matched_rule:
                 # Check if user already received message for this post
                 if await self.repository.has_user_received_message(user_id, post.id):
                     logger.debug(
                         f"User {user_id} already received message for post {post.id}"
                     )
                     await self.repository.mark_comment_processed(comment_id)
+                    # Log to Google Sheets (already messaged)
+                    if self.sheets_logger:
+                        await self.sheets_logger.log_comment(
+                            post_id=post.instagram_id,
+                            username=username,
+                            user_id=user_id,
+                            comment_text=comment.text,
+                            matched_keyword=str(matched_rule.keyword_id),
+                            action_taken="already_messaged",
+                        )
                     continue
 
                 # Trigger callback for message sending
@@ -163,12 +178,34 @@ class CommentMonitor:
                     comment_data = CommentData(
                         comment_id=comment_id,
                         user_id=user_id,
-                        username=comment.user.username,
+                        username=username,
                         text=comment.text,
                         post_instagram_id=post.instagram_id,
                         post_db_id=post.id,
                     )
                     await self._on_match_callback(comment_data, matched_rule.id)
+
+                # Log to Google Sheets (match found, DM queued)
+                if self.sheets_logger:
+                    await self.sheets_logger.log_comment(
+                        post_id=post.instagram_id,
+                        username=username,
+                        user_id=user_id,
+                        comment_text=comment.text,
+                        matched_keyword=str(matched_rule.keyword_id),
+                        action_taken="dm_queued",
+                    )
+            else:
+                # Log to Google Sheets (no match)
+                if self.sheets_logger:
+                    await self.sheets_logger.log_comment(
+                        post_id=post.instagram_id,
+                        username=username,
+                        user_id=user_id,
+                        comment_text=comment.text,
+                        matched_keyword="",
+                        action_taken="no_match",
+                    )
 
             # Mark comment as processed
             await self.repository.mark_comment_processed(comment_id)

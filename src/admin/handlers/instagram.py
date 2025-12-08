@@ -16,11 +16,11 @@ async def instahow_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -
 
     # Get Instagram client from monitor
     monitor = context.bot_data.get("monitor")
-    if not monitor or not monitor._client:
+    if not monitor or not monitor.client:
         await update.message.reply_text("❌ Instagram клиент не инициализирован")
         return
 
-    client = monitor._client
+    client = monitor.client
     is_valid, status_msg = await client.check_session_valid()
 
     if is_valid:
@@ -45,11 +45,11 @@ async def recreate_session_callback(update: Update, context: ContextTypes.DEFAUL
 
     # Get Instagram client
     monitor = context.bot_data.get("monitor")
-    if not monitor or not monitor._client:
+    if not monitor or not monitor.client:
         await query.edit_message_text("❌ Instagram клиент не инициализирован")
         return
 
-    client = monitor._client
+    client = monitor.client
     success, status_msg = await client.recreate_session()
 
     if success:

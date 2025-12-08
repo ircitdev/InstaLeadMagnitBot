@@ -70,6 +70,18 @@ class Application:
             logger.error("Failed to login to Instagram")
             return False
 
+        # Initialize Google Sheets logger first (other components may need it)
+        if self.settings.google_sheets_enabled and self.settings.google_spreadsheet_id:
+            self.sheets_logger = GoogleSheetsLogger(
+                credentials_file=self.settings.google_credentials_file,
+                spreadsheet_id=self.settings.google_spreadsheet_id,
+            )
+            if await self.sheets_logger.initialize():
+                logger.info("Google Sheets logger initialized")
+            else:
+                logger.warning("Google Sheets logger failed to initialize, continuing without it")
+                self.sheets_logger = None
+
         # Initialize business logic components
         self.matcher = KeywordMatcher(self.repository)
 
@@ -79,6 +91,7 @@ class Application:
             delay_min=self.settings.message_delay_min_seconds,
             delay_max=self.settings.message_delay_max_seconds,
             max_per_hour=self.settings.max_messages_per_hour,
+            sheets_logger=self.sheets_logger,
         )
 
         self.rules_engine = RulesEngine(
@@ -92,6 +105,7 @@ class Application:
             repository=self.repository,
             matcher=self.matcher,
             check_interval=self.settings.check_interval_seconds,
+            sheets_logger=self.sheets_logger,
         )
         self.monitor.set_match_callback(self.rules_engine.process_match)
 
@@ -100,19 +114,8 @@ class Application:
             client=self.instagram_client,
             repository=self.repository,
             check_interval=300,  # Check every 5 minutes
+            sheets_logger=self.sheets_logger,
         )
-
-        # Initialize Google Sheets logger
-        if self.settings.google_sheets_enabled and self.settings.google_spreadsheet_id:
-            self.sheets_logger = GoogleSheetsLogger(
-                credentials_file=self.settings.google_credentials_file,
-                spreadsheet_id=self.settings.google_spreadsheet_id,
-            )
-            if await self.sheets_logger.initialize():
-                logger.info("Google Sheets logger initialized")
-            else:
-                logger.warning("Google Sheets logger failed to initialize, continuing without it")
-                self.sheets_logger = None
 
         # Initialize broadcast manager
         self.broadcast_manager = BroadcastManager(

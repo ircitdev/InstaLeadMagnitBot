@@ -253,12 +253,27 @@ InstaLeadMagnitBot/
 | Вкладка | Содержимое |
 |---------|------------|
 | Events | Запуск, остановка, изменения конфигурации |
-| SentMessages | Отправленные DM |
-| NewFollowers | Новые подписчики |
-| Comments | Обработанные комментарии |
-| Errors | Ошибки |
-| Broadcasts | Массовые рассылки |
+| SentMessages | Отправленные DM (username, status, preview) |
+| NewFollowers | Новые подписчики (welcome sent: Yes/No) |
+| Comments | Все комментарии (action: dm_queued/already_messaged/no_match) |
+| Errors | Ошибки (component, type, message) |
+| Broadcasts | Массовые рассылки (sent/failed/status) |
 | **Settings** | Посты, ключевые слова, шаблоны, правила |
+
+### Логируемые события
+
+**Comments** - каждый обработанный комментарий:
+- `dm_queued` - найдено совпадение, DM поставлен в очередь
+- `already_messaged` - пользователь уже получал сообщение
+- `no_match` - нет совпадения с ключевыми словами
+
+**NewFollowers** - новые подписчики:
+- Записывается username, user_id, отправлено ли welcome-сообщение
+- Welcome отправляется только тем, кто подписался ПОСЛЕ запуска бота
+
+**SentMessages** - все отправленные DM:
+- Статус: sent/failed
+- Preview первых 100 символов сообщения
 
 Вкладка **Settings** автоматически обновляется при каждом запуске бота и содержит полный обзор текущей конфигурации.
 
