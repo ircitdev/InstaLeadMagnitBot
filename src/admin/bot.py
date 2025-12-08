@@ -3,9 +3,10 @@
 from typing import TYPE_CHECKING, List, Optional
 
 from loguru import logger
+from telegram import BotCommand
 from telegram.ext import Application, CommandHandler
 
-from src.admin.handlers import broadcasts, control, keywords, posts, rules, templates, welcome
+from src.admin.handlers import broadcasts, control, keywords, posts, rules, templates, welcome, help
 from src.admin.handlers.common import start_handler, status_handler
 
 if TYPE_CHECKING:
@@ -85,6 +86,10 @@ class AdminBot:
             # Initialize and start
             await self.application.initialize()
             await self.application.start()
+
+            # Set bot menu commands
+            await self._set_bot_commands()
+
             await self.application.updater.start_polling(drop_pending_updates=True)
 
             logger.info("Telegram admin bot started")
@@ -111,7 +116,7 @@ class AdminBot:
 
         # Common commands
         app.add_handler(CommandHandler("start", start_handler))
-        app.add_handler(CommandHandler("help", start_handler))
+        app.add_handler(CommandHandler("help", help.help_handler))
         app.add_handler(CommandHandler("status", status_handler))
 
         # Post commands
@@ -153,3 +158,43 @@ class AdminBot:
         app.add_handler(CommandHandler("segments", broadcasts.list_segments))
 
         logger.debug("Telegram handlers registered")
+
+    async def _set_bot_commands(self) -> None:
+        """Set bot menu commands for admins."""
+        commands = [
+            # Основные
+            BotCommand("start", "Показать меню"),
+            BotCommand("help", "Справка по командам"),
+            BotCommand("status", "Статус бота и статистика"),
+            # Посты
+            BotCommand("posts", "Список отслеживаемых постов"),
+            BotCommand("add_post", "Добавить пост"),
+            BotCommand("remove_post", "Удалить пост"),
+            # Ключевые слова
+            BotCommand("keywords", "Список ключевых слов"),
+            BotCommand("add_keyword", "Добавить триггер"),
+            BotCommand("remove_keyword", "Удалить слово"),
+            # Шаблоны
+            BotCommand("templates", "Список шаблонов"),
+            BotCommand("add_template", "Создать шаблон"),
+            BotCommand("preview_template", "Предпросмотр"),
+            # Правила
+            BotCommand("rules", "Список правил"),
+            BotCommand("add_rule", "Создать правило"),
+            BotCommand("toggle_rule", "Вкл/выкл правило"),
+            # Приветствия
+            BotCommand("welcome", "Настройки приветствий"),
+            BotCommand("set_welcome", "Установить приветствие"),
+            BotCommand("toggle_welcome", "Вкл/выкл приветствия"),
+            # Рассылки
+            BotCommand("broadcasts", "Список рассылок"),
+            BotCommand("segments", "Сегменты пользователей"),
+            BotCommand("broadcast", "Создать рассылку"),
+            BotCommand("broadcast_status", "Статус рассылки"),
+            # Управление
+            BotCommand("pause", "Приостановить бота"),
+            BotCommand("resume", "Возобновить работу"),
+        ]
+
+        await self.application.bot.set_my_commands(commands)
+        logger.debug("Bot menu commands set")

@@ -9,7 +9,7 @@ from src.admin.handlers.common import is_admin
 async def pause_bot(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle /pause command - pause bot operations."""
     if not is_admin(update, context):
-        await update.message.reply_text("Access denied.")
+        await update.message.reply_text("Доступ запрещен.")
         return
 
     monitor = context.bot_data.get("monitor")
@@ -20,13 +20,13 @@ async def pause_bot(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if messenger:
         messenger.pause()
 
-    await update.message.reply_text("Bot paused. Comment monitoring and message sending stopped.")
+    await update.message.reply_text("Бот приостановлен. Мониторинг комментариев и отправка сообщений остановлены.")
 
 
 async def resume_bot(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle /resume command - resume bot operations."""
     if not is_admin(update, context):
-        await update.message.reply_text("Access denied.")
+        await update.message.reply_text("Доступ запрещен.")
         return
 
     monitor = context.bot_data.get("monitor")
@@ -37,4 +37,4 @@ async def resume_bot(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     if messenger:
         messenger.resume()
 
-    await update.message.reply_text("Bot resumed. Comment monitoring and message sending active.")
+    await update.message.reply_text("Бот возобновлен. Мониторинг комментариев и отправка сообщений активны.")

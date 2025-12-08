@@ -9,18 +9,18 @@ from src.admin.handlers.common import is_admin
 async def list_broadcasts(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle /broadcasts command - list all broadcasts."""
     if not is_admin(update, context):
-        await update.message.reply_text("Access denied.")
+        await update.message.reply_text("Доступ запрещен.")
         return
 
     repository = context.bot_data.get("repository")
     if not repository:
-        await update.message.reply_text("Bot not initialized.")
+        await update.message.reply_text("Бот не инициализирован.")
         return
 
     broadcasts = await repository.get_all_broadcasts()
 
     if not broadcasts:
-        await update.message.reply_text("No broadcasts found.")
+        await update.message.reply_text("Рассылки не найдены.")
         return
 
     status_icons = {
@@ -31,13 +31,13 @@ async def list_broadcasts(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         "cancelled": "❌",
     }
 
-    text = "*Broadcasts:*\n\n"
+    text = "*Рассылки:*\n\n"
     for b in broadcasts[:10]:  # Show last 10
         icon = status_icons.get(b.status.value, "❓")
         progress = f"{b.sent_count}/{b.total_users}" if b.total_users > 0 else "0/0"
         text += f"{icon} *{b.id}.* {b.name}\n"
-        text += f"   Segment: {b.segment_type.value}\n"
-        text += f"   Progress: {progress} (failed: {b.failed_count})\n\n"
+        text += f"   Сегмент: {b.segment_type.value}\n"
+        text += f"   Прогресс: {progress} (ошибок: {b.failed_count})\n\n"
 
     await update.message.reply_text(text, parse_mode="Markdown")
 
@@ -51,33 +51,33 @@ async def create_broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     /broadcast all | <name> | <message>
     """
     if not is_admin(update, context):
-        await update.message.reply_text("Access denied.")
+        await update.message.reply_text("Доступ запрещен.")
         return
 
     broadcast_manager = context.bot_data.get("broadcast_manager")
     if not broadcast_manager:
-        await update.message.reply_text("Broadcast manager not initialized.")
+        await update.message.reply_text("Менеджер рассылок не инициализирован.")
         return
 
     args = " ".join(context.args) if context.args else ""
 
     if not args:
-        help_text = """*Create Broadcast:*
+        help_text = """*Создание рассылки:*
 
-/broadcast keyword <id> | <name> | <message>
-Send to users who commented with keyword
+/broadcast keyword <id> | <имя> | <сообщение>
+Отправить пользователям, комментировавшим с ключевым словом
 
-/broadcast followers <days> | <name> | <message>
-Send to new followers from last N days
+/broadcast followers <дни> | <имя> | <сообщение>
+Отправить новым подписчикам за последние N дней
 
-/broadcast all | <name> | <message>
-Send to all commenters
+/broadcast all | <имя> | <сообщение>
+Отправить всем комментаторам
 
-*Example:*
-/broadcast keyword 1 | Promo | Hi {username}! Check our new offer!
+*Пример:*
+/broadcast keyword 1 | Промо | Привет, {username}! Посмотри наше новое предложение!
 
-*Variables:*
-{username} - will be replaced with user's name
+*Переменные:*
+{username} - будет заменено на имя пользователя
 """
         await update.message.reply_text(help_text, parse_mode="Markdown")
         return
@@ -86,11 +86,11 @@ Send to all commenters
         # Parse command
         parts = args.split("|")
         if len(parts) < 2:
-            await update.message.reply_text("Invalid format. Use: /broadcast <type> | <name> | <message>")
+            await update.message.reply_text("Неверный формат. Используйте: /broadcast <тип> | <имя> | <сообщение>")
             return
 
         segment_part = parts[0].strip()
-        name = parts[1].strip() if len(parts) > 1 else "Broadcast"
+        name = parts[1].strip() if len(parts) > 1 else "Рассылка"
         message = parts[2].strip() if len(parts) > 2 else parts[1].strip()
 
         # Determine segment type
@@ -100,7 +100,7 @@ Send to all commenters
 
         if segment_type == "keyword":
             if not segment_filter:
-                await update.message.reply_text("Specify keyword ID: /broadcast keyword <id> | ...")
+                await update.message.reply_text("Укажите ID ключевого слова: /broadcast keyword <id> | ...")
                 return
             segment_type = "keyword_commenters"
         elif segment_type == "followers":
@@ -110,11 +110,11 @@ Send to all commenters
             segment_type = "all_commenters"
             segment_filter = None
         else:
-            await update.message.reply_text("Unknown segment type. Use: keyword, followers, or all")
+            await update.message.reply_text("Неизвестный тип сегмента. Используйте: keyword, followers или all")
             return
 
         # Create and start broadcast
-        await update.message.reply_text(f"Creating broadcast '{name}'...")
+        await update.message.reply_text(f"Создание рассылки '{name}'...")
 
         broadcast_id = await broadcast_manager.create_and_start_broadcast(
             name=name,
@@ -125,29 +125,29 @@ Send to all commenters
 
         if broadcast_id:
             await update.message.reply_text(
-                f"✅ Broadcast #{broadcast_id} started!\n"
-                f"Use /broadcast\\_status {broadcast_id} to check progress."
+                f"✅ Рассылка #{broadcast_id} запущена!\n"
+                f"Используйте /broadcast\\_status {broadcast_id} для проверки прогресса."
             )
         else:
-            await update.message.reply_text("❌ Failed to create broadcast. No users found for this segment.")
+            await update.message.reply_text("❌ Не удалось создать рассылку. Пользователи для этого сегмента не найдены.")
 
     except Exception as e:
-        await update.message.reply_text(f"Error: {e}")
+        await update.message.reply_text(f"Ошибка: {e}")
 
 
 async def broadcast_status(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle /broadcast_status <id> - get broadcast status."""
     if not is_admin(update, context):
-        await update.message.reply_text("Access denied.")
+        await update.message.reply_text("Доступ запрещен.")
         return
 
     repository = context.bot_data.get("repository")
     if not repository:
-        await update.message.reply_text("Bot not initialized.")
+        await update.message.reply_text("Бот не инициализирован.")
         return
 
     if not context.args:
-        await update.message.reply_text("Usage: /broadcast\\_status <id>")
+        await update.message.reply_text("Использование: /broadcast\\_status <id>")
         return
 
     try:
@@ -155,15 +155,15 @@ async def broadcast_status(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         broadcast = await repository.get_broadcast(broadcast_id)
 
         if not broadcast:
-            await update.message.reply_text(f"Broadcast #{broadcast_id} not found.")
+            await update.message.reply_text(f"Рассылка #{broadcast_id} не найдена.")
             return
 
         status_icons = {
-            "pending": "⏳ Pending",
-            "in_progress": "▶️ In Progress",
-            "paused": "⏸ Paused",
-            "completed": "✅ Completed",
-            "cancelled": "❌ Cancelled",
+            "pending": "⏳ Ожидает",
+            "in_progress": "▶️ В процессе",
+            "paused": "⏸ Приостановлена",
+            "completed": "✅ Завершена",
+            "cancelled": "❌ Отменена",
         }
 
         progress_pct = (
@@ -172,45 +172,45 @@ async def broadcast_status(update: Update, context: ContextTypes.DEFAULT_TYPE) -
             else 0
         )
 
-        text = f"""*Broadcast #{broadcast.id}*
+        text = f"""*Рассылка #{broadcast.id}*
 
-Name: {broadcast.name}
-Status: {status_icons.get(broadcast.status.value, broadcast.status.value)}
-Segment: {broadcast.segment_type.value}
-Filter: {broadcast.segment_filter or 'N/A'}
+Название: {broadcast.name}
+Статус: {status_icons.get(broadcast.status.value, broadcast.status.value)}
+Сегмент: {broadcast.segment_type.value}
+Фильтр: {broadcast.segment_filter or 'Н/Д'}
 
-*Progress:*
-Total: {broadcast.total_users}
-Sent: {broadcast.sent_count} ({progress_pct:.1f}%)
-Failed: {broadcast.failed_count}
-Remaining: {broadcast.total_users - broadcast.sent_count - broadcast.failed_count}
+*Прогресс:*
+Всего: {broadcast.total_users}
+Отправлено: {broadcast.sent_count} ({progress_pct:.1f}%)
+Ошибок: {broadcast.failed_count}
+Осталось: {broadcast.total_users - broadcast.sent_count - broadcast.failed_count}
 
-Created: {broadcast.created_at.strftime('%Y-%m-%d %H:%M')}
+Создана: {broadcast.created_at.strftime('%Y-%m-%d %H:%M')}
 """
         if broadcast.started_at:
-            text += f"Started: {broadcast.started_at.strftime('%Y-%m-%d %H:%M')}\n"
+            text += f"Запущена: {broadcast.started_at.strftime('%Y-%m-%d %H:%M')}\n"
         if broadcast.completed_at:
-            text += f"Completed: {broadcast.completed_at.strftime('%Y-%m-%d %H:%M')}\n"
+            text += f"Завершена: {broadcast.completed_at.strftime('%Y-%m-%d %H:%M')}\n"
 
         await update.message.reply_text(text, parse_mode="Markdown")
 
     except ValueError:
-        await update.message.reply_text("Invalid broadcast ID.")
+        await update.message.reply_text("Неверный ID рассылки.")
 
 
 async def pause_broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle /pause_broadcast <id> - pause a broadcast."""
     if not is_admin(update, context):
-        await update.message.reply_text("Access denied.")
+        await update.message.reply_text("Доступ запрещен.")
         return
 
     broadcast_manager = context.bot_data.get("broadcast_manager")
     if not broadcast_manager:
-        await update.message.reply_text("Broadcast manager not initialized.")
+        await update.message.reply_text("Менеджер рассылок не инициализирован.")
         return
 
     if not context.args:
-        await update.message.reply_text("Usage: /pause\\_broadcast <id>")
+        await update.message.reply_text("Использование: /pause\\_broadcast <id>")
         return
 
     try:
@@ -218,27 +218,27 @@ async def pause_broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         success = await broadcast_manager.pause_broadcast(broadcast_id)
 
         if success:
-            await update.message.reply_text(f"⏸ Broadcast #{broadcast_id} paused.")
+            await update.message.reply_text(f"⏸ Рассылка #{broadcast_id} приостановлена.")
         else:
-            await update.message.reply_text(f"Failed to pause broadcast #{broadcast_id}.")
+            await update.message.reply_text(f"Не удалось приостановить рассылку #{broadcast_id}.")
 
     except ValueError:
-        await update.message.reply_text("Invalid broadcast ID.")
+        await update.message.reply_text("Неверный ID рассылки.")
 
 
 async def resume_broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle /resume_broadcast <id> - resume a paused broadcast."""
     if not is_admin(update, context):
-        await update.message.reply_text("Access denied.")
+        await update.message.reply_text("Доступ запрещен.")
         return
 
     broadcast_manager = context.bot_data.get("broadcast_manager")
     if not broadcast_manager:
-        await update.message.reply_text("Broadcast manager not initialized.")
+        await update.message.reply_text("Менеджер рассылок не инициализирован.")
         return
 
     if not context.args:
-        await update.message.reply_text("Usage: /resume\\_broadcast <id>")
+        await update.message.reply_text("Использование: /resume\\_broadcast <id>")
         return
 
     try:
@@ -246,27 +246,27 @@ async def resume_broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         success = await broadcast_manager.resume_broadcast(broadcast_id)
 
         if success:
-            await update.message.reply_text(f"▶️ Broadcast #{broadcast_id} resumed.")
+            await update.message.reply_text(f"▶️ Рассылка #{broadcast_id} возобновлена.")
         else:
-            await update.message.reply_text(f"Failed to resume broadcast #{broadcast_id}.")
+            await update.message.reply_text(f"Не удалось возобновить рассылку #{broadcast_id}.")
 
     except ValueError:
-        await update.message.reply_text("Invalid broadcast ID.")
+        await update.message.reply_text("Неверный ID рассылки.")
 
 
 async def cancel_broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle /cancel_broadcast <id> - cancel a broadcast."""
     if not is_admin(update, context):
-        await update.message.reply_text("Access denied.")
+        await update.message.reply_text("Доступ запрещен.")
         return
 
     broadcast_manager = context.bot_data.get("broadcast_manager")
     if not broadcast_manager:
-        await update.message.reply_text("Broadcast manager not initialized.")
+        await update.message.reply_text("Менеджер рассылок не инициализирован.")
         return
 
     if not context.args:
-        await update.message.reply_text("Usage: /cancel\\_broadcast <id>")
+        await update.message.reply_text("Использование: /cancel\\_broadcast <id>")
         return
 
     try:
@@ -274,23 +274,23 @@ async def cancel_broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         success = await broadcast_manager.cancel_broadcast(broadcast_id)
 
         if success:
-            await update.message.reply_text(f"❌ Broadcast #{broadcast_id} cancelled.")
+            await update.message.reply_text(f"❌ Рассылка #{broadcast_id} отменена.")
         else:
-            await update.message.reply_text(f"Failed to cancel broadcast #{broadcast_id}.")
+            await update.message.reply_text(f"Не удалось отменить рассылку #{broadcast_id}.")
 
     except ValueError:
-        await update.message.reply_text("Invalid broadcast ID.")
+        await update.message.reply_text("Неверный ID рассылки.")
 
 
 async def list_segments(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Handle /segments command - show available segments with user counts."""
     if not is_admin(update, context):
-        await update.message.reply_text("Access denied.")
+        await update.message.reply_text("Доступ запрещен.")
         return
 
     repository = context.bot_data.get("repository")
     if not repository:
-        await update.message.reply_text("Bot not initialized.")
+        await update.message.reply_text("Бот не инициализирован.")
         return
 
     # Get counts
@@ -298,19 +298,19 @@ async def list_segments(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     recent_followers = await repository.get_recent_followers(7)
     keywords = await repository.get_all_keywords()
 
-    text = "*Available Segments:*\n\n"
+    text = "*Доступные сегменты:*\n\n"
 
-    text += f"*All Commenters:* {len(all_commenters)} users\n"
-    text += f"*New Followers (7 days):* {len(recent_followers)} users\n\n"
+    text += f"*Все комментаторы:* {len(all_commenters)} пользователей\n"
+    text += f"*Новые подписчики (7 дней):* {len(recent_followers)} пользователей\n\n"
 
-    text += "*By Keyword:*\n"
+    text += "*По ключевым словам:*\n"
     for kw in keywords[:10]:
         users = await repository.get_users_by_keyword(kw.id)
-        text += f"  {kw.id}. {kw.word}: {len(users)} users\n"
+        text += f"  {kw.id}. {kw.word}: {len(users)} пользователей\n"
 
-    text += "\n*Usage:*\n"
-    text += "/broadcast keyword <id> | name | message\n"
-    text += "/broadcast followers <days> | name | message\n"
-    text += "/broadcast all | name | message\n"
+    text += "\n*Использование:*\n"
+    text += "/broadcast keyword <id> | имя | сообщение\n"
+    text += "/broadcast followers <дни> | имя | сообщение\n"
+    text += "/broadcast all | имя | сообщение\n"
 
     await update.message.reply_text(text, parse_mode="Markdown")

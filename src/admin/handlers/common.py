@@ -25,45 +25,45 @@ async def start_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         return
 
     welcome_text = """
-*InstaLeadMagnitBot - Admin Panel*
+*InstaLeadMagnitBot - Панель управления*
 
-*Posts:*
-/posts - List monitored posts
-/add\\_post <url> - Add post
-/remove\\_post <id> - Remove post
+*Посты:*
+/posts - Список отслеживаемых постов
+/add\\_post <url> - Добавить пост
+/remove\\_post <id> - Удалить пост
 
-*Keywords:*
-/keywords - List keywords
-/add\\_keyword <word> - Add keyword
-/remove\\_keyword <id> - Remove keyword
+*Ключевые слова:*
+/keywords - Список ключевых слов
+/add\\_keyword <слово> - Добавить слово
+/remove\\_keyword <id> - Удалить слово
 
-*Templates:*
-/templates - List templates
-/add\\_template <name> | <text> - Add template
+*Шаблоны сообщений:*
+/templates - Список шаблонов
+/add\\_template <имя> | <текст> - Создать шаблон
 
-*Rules:*
-/rules - List rules
+*Правила:*
+/rules - Список правил
 /add\\_rule <keyword\\_id> <template\\_id> [post\\_id]
-/toggle\\_rule <id> - Toggle rule
+/toggle\\_rule <id> - Вкл/выкл правило
 
-*Welcome (new followers):*
-/welcome - View settings
-/set\\_welcome <text> - Set message
-/toggle\\_welcome - On/Off
+*Приветствия (новые подписчики):*
+/welcome - Настройки
+/set\\_welcome <текст> - Установить сообщение
+/toggle\\_welcome - Вкл/выкл
 
-*Broadcasts (mass DM):*
-/broadcasts - List broadcasts
-/segments - Show segments with user counts
-/broadcast <type> | <name> | <message>
-/broadcast\\_status <id> - Broadcast progress
-/pause\\_broadcast <id> - Pause
-/resume\\_broadcast <id> - Resume
-/cancel\\_broadcast <id> - Cancel
+*Рассылки (массовые DM):*
+/broadcasts - Список рассылок
+/segments - Сегменты с количеством
+/broadcast <тип> | <имя> | <сообщение>
+/broadcast\\_status <id> - Прогресс рассылки
+/pause\\_broadcast <id> - Пауза
+/resume\\_broadcast <id> - Продолжить
+/cancel\\_broadcast <id> - Отменить
 
-*Control:*
-/status - Bot status
-/pause - Pause bot
-/resume - Resume bot
+*Управление:*
+/status - Статус бота
+/pause - Приостановить
+/resume - Возобновить
 """
     await update.message.reply_text(welcome_text, parse_mode="Markdown")
 
@@ -91,22 +91,22 @@ async def status_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 
     queue_size = messenger.queue_size if messenger else 0
 
-    status_emoji = "Paused" if is_paused else "Running"
+    status_emoji = "Приостановлен" if is_paused else "Работает"
 
     status_text = f"""
-*Bot Status*
+*Статус бота*
 
-State: {status_emoji}
+Состояние: {status_emoji}
 
-*Statistics:*
-- Posts monitored: {stats['active_posts']} / {stats['total_posts']}
-- Keywords: {stats['total_keywords']}
-- Templates: {stats['total_templates']}
-- Rules: {stats['total_rules']}
-- Comments processed: {stats['total_comments_processed']}
-- Messages sent: {stats['total_sent']}
-- Sent last hour: {stats['sent_last_hour']}
+*Статистика:*
+- Постов отслеживается: {stats['active_posts']} / {stats['total_posts']}
+- Ключевых слов: {stats['total_keywords']}
+- Шаблонов: {stats['total_templates']}
+- Правил: {stats['total_rules']}
+- Комментариев обработано: {stats['total_comments_processed']}
+- Сообщений отправлено: {stats['total_sent']}
+- Отправлено за час: {stats['sent_last_hour']}
 
-Queue: {queue_size}
+В очереди: {queue_size}
 """
     await update.message.reply_text(status_text, parse_mode="Markdown")

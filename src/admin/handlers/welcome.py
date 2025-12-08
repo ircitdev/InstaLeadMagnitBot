@@ -8,7 +8,8 @@ from src.admin.handlers.common import is_admin
 
 async def welcome_status(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Show welcome message settings. Usage: /welcome"""
-    if not await is_admin(update, context):
+    if not is_admin(update, context):
+        await update.message.reply_text("Доступ запрещен.")
         return
 
     repository = context.bot_data["repository"]
@@ -41,7 +42,8 @@ async def welcome_status(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 
 async def set_welcome(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Set welcome message text. Usage: /set_welcome <message>"""
-    if not await is_admin(update, context):
+    if not is_admin(update, context):
+        await update.message.reply_text("Доступ запрещен.")
         return
 
     if not context.args:
@@ -64,7 +66,8 @@ async def set_welcome(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
 async def toggle_welcome(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Toggle welcome messages on/off. Usage: /toggle_welcome"""
-    if not await is_admin(update, context):
+    if not is_admin(update, context):
+        await update.message.reply_text("Доступ запрещен.")
         return
 
     repository = context.bot_data["repository"]

@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InstaLeadMagnitBot - Справка</title>
+    <style>
+        :root {
+            --pink-light: #FFB6C1;
+            --pink-medium: #FF69B4;
+            --pink-dark: #DB7093;
+            --gold-light: #FFD700;
+            --gold-medium: #DAA520;
+            --gold-dark: #B8860B;
+            --bg-light: #FFF9FA;
+            --bg-card: #FFFFFF;
+            --text-dark: #2D2D2D;
+            --text-medium: #555555;
+            --card-shadow: 0 4px 20px rgba(255, 105, 180, 0.15);
+            --card-border: rgba(255, 182, 193, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, var(--bg-light) 0%, #FFF0F5 50%, #FFFAF0 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            padding: 20px;
+            padding-bottom: 40px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            background: linear-gradient(135deg, #833AB4, #FD1D1D, #F77737, #FCAF45);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: float 3s ease-in-out infinite;
+            box-shadow: 0 10px 30px rgba(131, 58, 180, 0.3);
+        }
+
+        .logo svg {
+            width: 50px;
+            height: 50px;
+            fill: white;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, #833AB4, #FD1D1D, #F77737, #FCAF45, #833AB4);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient 3s linear infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .subtitle {
+            color: var(--text-medium);
+            margin-top: 10px;
+            font-size: 0.95rem;
+        }
+
+        /* Sections */
+        .section {
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 20px;
+            background: var(--bg-card);
+            border-radius: 16px 16px 0 0;
+            border: 1px solid var(--card-border);
+            border-bottom: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--card-shadow);
+        }
+
+        .section-header:hover {
+            background: linear-gradient(90deg, rgba(255, 182, 193, 0.2), rgba(255, 215, 0, 0.15));
+        }
+
+        .section-header.collapsed {
+            border-radius: 16px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .section-icon {
+            font-size: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, #833AB4, #FD1D1D);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            flex-grow: 1;
+        }
+
+        .section-toggle {
+            font-size: 1rem;
+            transition: transform 0.3s ease;
+            color: var(--pink-medium);
+        }
+
+        .section-header.collapsed .section-toggle {
+            transform: rotate(-90deg);
+        }
+
+        .section-content {
+            background: var(--bg-card);
+            border: 1px solid var(--card-border);
+            border-top: none;
+            border-radius: 0 0 16px 16px;
+            padding: 15px 20px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease, opacity 0.3s ease;
+        }
+
+        .section-content.hidden {
+            max-height: 0 !important;
+            padding-top: 0;
+            padding-bottom: 0;
+            opacity: 0;
+            border: none;
+        }
+
+        /* Commands */
+        .command {
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255, 182, 193, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .command:last-child {
+            border-bottom: none;
+        }
+
+        .command:hover {
+            background: linear-gradient(90deg, rgba(255, 182, 193, 0.1), rgba(255, 215, 0, 0.05));
+            margin: 0 -10px;
+            padding-left: 10px;
+            padding-right: 10px;
+            border-radius: 10px;
+        }
+
+        .command-name {
+            font-family: 'SF Mono', 'Courier New', monospace;
+            background: linear-gradient(90deg, rgba(131, 58, 180, 0.1), rgba(253, 29, 29, 0.1));
+            padding: 6px 14px;
+            border-radius: 8px;
+            color: #833AB4;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 8px;
+            border: 1px solid rgba(131, 58, 180, 0.2);
+            font-size: 0.9rem;
+        }
+
+        .command-desc {
+            color: var(--text-medium);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            padding-left: 5px;
+        }
+
+        .command-example {
+            background: linear-gradient(90deg, #FFF5F7, #FFFAF0);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 8px;
+            font-family: 'SF Mono', 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: #B8860B;
+            border-left: 3px solid var(--gold-medium);
+        }
+
+        .command-vars {
+            margin-top: 8px;
+            padding: 10px 14px;
+            background: rgba(255, 182, 193, 0.15);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--text-medium);
+        }
+
+        .var-tag {
+            display: inline-block;
+            background: linear-gradient(90deg, rgba(255, 215, 0, 0.3), rgba(255, 182, 193, 0.3));
+            color: #B8860B;
+            padding: 3px 10px;
+            border-radius: 6px;
+            margin: 3px;
+            font-family: 'SF Mono', 'Courier New', monospace;
+            font-weight: 500;
+        }
+
+        /* Workflow section */
+        .workflow {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .workflow-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 15px;
+            background: linear-gradient(90deg, rgba(255, 182, 193, 0.1), rgba(255, 215, 0, 0.08));
+            border-radius: 12px;
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .workflow-step:hover {
+            transform: translateX(5px);
+            border-color: var(--pink-medium);
+            box-shadow: 0 4px 15px rgba(255, 105, 180, 0.15);
+        }
+
+        .step-number {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #833AB4, #FD1D1D);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 4px 15px rgba(131, 58, 180, 0.3);
+        }
+
+        .step-content {
+            flex-grow: 1;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: #833AB4;
+            margin-bottom: 5px;
+        }
+
+        .step-desc {
+            font-size: 0.9rem;
+            color: var(--text-medium);
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 20px;
+        }
+
+        .footer-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #833AB4;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            padding: 12px 24px;
+            background: var(--bg-card);
+            border-radius: 30px;
+            border: 1px solid var(--card-border);
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+        }
+
+        .footer-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(131, 58, 180, 0.25);
+            background: linear-gradient(90deg, rgba(255, 182, 193, 0.2), rgba(255, 215, 0, 0.15));
+        }
+
+        .footer-link svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .logo {
+                width: 70px;
+                height: 70px;
+                border-radius: 18px;
+            }
+
+            .logo svg {
+                width: 42px;
+                height: 42px;
+            }
+
+            .section-header {
+                padding: 14px 16px;
+            }
+
+            .section-content {
+                padding: 12px 16px;
+            }
+
+            .command-name {
+                font-size: 0.85rem;
+            }
+
+            .workflow-step {
+                padding: 12px;
+            }
+
+            .step-number {
+                width: 32px;
+                height: 32px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Scroll animation observer indicator */
+        .section[data-delay="1"] { transition-delay: 0.1s; }
+        .section[data-delay="2"] { transition-delay: 0.15s; }
+        .section[data-delay="3"] { transition-delay: 0.2s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                </svg>
+            </div>
+            <h1>InstaLeadMagnitBot</h1>
+            <p class="subtitle">Автоматическая лидогенерация в Instagram</p>
+        </header>
+
+        <div class="sections">
+            <!-- Как это работает -->
+            <div class="section" data-delay="1">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-icon">🚀</span>
+                    <span class="section-title">Как это работает</span>
+                    <span class="section-toggle">▼</span>
+                </div>
+                <div class="section-content">
+                    <div class="workflow">
+                        <div class="workflow-step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <div class="step-title">Добавьте пост</div>
+                                <div class="step-desc">Укажите URL поста Instagram для мониторинга комментариев</div>
+                            </div>
+                        </div>
+                        <div class="workflow-step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <div class="step-title">Настройте триггеры</div>
+                                <div class="step-desc">Добавьте ключевые слова, на которые бот будет реагировать</div>
+                            </div>
+                        </div>
+                        <div class="workflow-step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <div class="step-title">Создайте шаблон</div>
+                                <div class="step-desc">Напишите персонализированное сообщение с переменными</div>
+                            </div>
+                        </div>
+                        <div class="workflow-step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <div class="step-title">Свяжите правилом</div>
+                                <div class="step-desc">Правило определяет: какое слово → какой шаблон → для какого поста</div>
+                            </div>
+                        </div>
+                        <div class="workflow-step">
+                            <div class="step-number">5</div>
+                            <div class="step-content">
+                                <div class="step-title">Автоматические DM</div>
+                                <div class="step-desc">Бот отправляет сообщения в Direct тем, кто написал ключевое слово</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Посты -->
+            <div class="section" data-delay="2">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-icon">📱</span>
+                    <span class="section-title">Посты</span>
+                    <span class="section-toggle">▼</span>
+                </div>
+                <div class="section-content">
+                    <div class="command">
+                        <div class="command-name">/posts</div>
+                        <div class="command-desc">Показать список всех отслеживаемых постов с их статусом (ВКЛ/ВЫКЛ)</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/add_post &lt;url&gt;</div>
+                        <div class="command-desc">Добавить новый пост для мониторинга комментариев</div>
+                        <div class="command-example">/add_post https://instagram.com/p/ABC123xyz</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/remove_post &lt;id&gt;</div>
+                        <div class="command-desc">Включить/выключить мониторинг поста по его ID</div>
+                        <div class="command-example">/remove_post 1</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ключевые слова -->
+            <div class="section" data-delay="3">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-icon">🔑</span>
+                    <span class="section-title">Ключевые слова</span>
+                    <span class="section-toggle">▼</span>
+                </div>
+                <div class="section-content">
+                    <div class="command">
+                        <div class="command-name">/keywords</div>
+                        <div class="command-desc">Показать все ключевые слова-триггеры</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/add_keyword &lt;слово&gt; [тип]</div>
+                        <div class="command-desc">Добавить триггер. Типы совпадения:</div>
+                        <div class="command-vars">
+                            <span class="var-tag">exact</span> точное совпадение
+                            <span class="var-tag">contains</span> содержит (по умолчанию)
+                            <span class="var-tag">regex</span> регулярное выражение
+                        </div>
+                        <div class="command-example">/add_keyword ГАЙД contains</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/remove_keyword &lt;id&gt;</div>
+                        <div class="command-desc">Включить/выключить ключевое слово</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Шаблоны -->
+            <div class="section" data-delay="1">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-icon">📝</span>
+                    <span class="section-title">Шаблоны сообщений</span>
+                    <span class="section-toggle">▼</span>
+                </div>
+                <div class="section-content">
+                    <div class="command">
+                        <div class="command-name">/templates</div>
+                        <div class="command-desc">Показать все шаблоны сообщений</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/add_template &lt;имя&gt; | &lt;текст&gt;</div>
+                        <div class="command-desc">Создать новый шаблон. Используйте переменные:</div>
+                        <div class="command-vars">
+                            <span class="var-tag">{username}</span> имя пользователя
+                            <span class="var-tag">{post_url}</span> ссылка на пост
+                            <span class="var-tag">{keyword}</span> сработавшее слово
+                        </div>
+                        <div class="command-example">/add_template Гайд | Привет, {username}! Вот твой гайд: link.com</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/preview_template &lt;id&gt;</div>
+                        <div class="command-desc">Предпросмотр шаблона с тестовыми данными</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правила -->
+            <div class="section" data-delay="2">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-icon">⚙️</span>
+                    <span class="section-title">Правила</span>
+                    <span class="section-toggle">▼</span>
+                </div>
+                <div class="section-content">
+                    <div class="command">
+                        <div class="command-name">/rules</div>
+                        <div class="command-desc">Показать все правила автоответов</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/add_rule &lt;keyword_id&gt; &lt;template_id&gt; [post_id]</div>
+                        <div class="command-desc">Создать правило: связать ключевое слово с шаблоном. Без post_id правило работает для всех постов.</div>
+                        <div class="command-example">/add_rule 1 1</div>
+                        <div class="command-example">/add_rule 1 2 3 — только для поста #3</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/toggle_rule &lt;id&gt;</div>
+                        <div class="command-desc">Включить/выключить правило</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Приветствия -->
+            <div class="section" data-delay="3">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-icon">👋</span>
+                    <span class="section-title">Приветствия новых подписчиков</span>
+                    <span class="section-toggle">▼</span>
+                </div>
+                <div class="section-content">
+                    <div class="command">
+                        <div class="command-name">/welcome</div>
+                        <div class="command-desc">Показать настройки приветственных сообщений</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/set_welcome &lt;текст&gt;</div>
+                        <div class="command-desc">Установить текст приветствия для новых подписчиков</div>
+                        <div class="command-vars">
+                            <span class="var-tag">{username}</span> имя пользователя
+                        </div>
+                        <div class="command-example">/set_welcome Привет, {username}! Спасибо за подписку!</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/toggle_welcome</div>
+                        <div class="command-desc">Включить/выключить автоматические приветствия</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Рассылки -->
+            <div class="section" data-delay="1">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-icon">📤</span>
+                    <span class="section-title">Массовые рассылки</span>
+                    <span class="section-toggle">▼</span>
+                </div>
+                <div class="section-content">
+                    <div class="command">
+                        <div class="command-name">/broadcasts</div>
+                        <div class="command-desc">Показать список всех рассылок</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/segments</div>
+                        <div class="command-desc">Показать доступные сегменты пользователей с количеством</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/broadcast &lt;тип&gt; | &lt;имя&gt; | &lt;сообщение&gt;</div>
+                        <div class="command-desc">Создать и запустить рассылку. Типы сегментов:</div>
+                        <div class="command-vars">
+                            <span class="var-tag">keyword &lt;id&gt;</span> комментаторы по слову
+                            <span class="var-tag">followers &lt;дни&gt;</span> новые подписчики
+                            <span class="var-tag">all</span> все комментаторы
+                        </div>
+                        <div class="command-example">/broadcast keyword 1 | Промо | Привет, {username}! Специальное предложение!</div>
+                        <div class="command-example">/broadcast followers 7 | Welcome | Рады видеть тебя, {username}!</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/broadcast_status &lt;id&gt;</div>
+                        <div class="command-desc">Проверить прогресс рассылки</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/pause_broadcast &lt;id&gt;</div>
+                        <div class="command-desc">Приостановить рассылку</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/resume_broadcast &lt;id&gt;</div>
+                        <div class="command-desc">Возобновить рассылку</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/cancel_broadcast &lt;id&gt;</div>
+                        <div class="command-desc">Отменить рассылку</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Управление -->
+            <div class="section" data-delay="2">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <span class="section-icon">🎛️</span>
+                    <span class="section-title">Управление ботом</span>
+                    <span class="section-toggle">▼</span>
+                </div>
+                <div class="section-content">
+                    <div class="command">
+                        <div class="command-name">/status</div>
+                        <div class="command-desc">Показать статус бота и статистику: посты, слова, шаблоны, отправленные сообщения</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/pause</div>
+                        <div class="command-desc">Приостановить работу бота (мониторинг и отправка)</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/resume</div>
+                        <div class="command-desc">Возобновить работу бота</div>
+                    </div>
+                    <div class="command">
+                        <div class="command-name">/help</div>
+                        <div class="command-desc">Открыть эту справку</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <a href="https://uspeshnyy.ru" class="footer-link" target="_blank">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                Разработано Uspeshnyy
+            </a>
+        </footer>
+    </div>
+
+    <script>
+        function toggleSection(header) {
+            const content = header.nextElementSibling;
+            const isHidden = content.classList.contains('hidden');
+
+            if (isHidden) {
+                content.classList.remove('hidden');
+                header.classList.remove('collapsed');
+                content.style.maxHeight = content.scrollHeight + 'px';
+            } else {
+                content.classList.add('hidden');
+                header.classList.add('collapsed');
+            }
+        }
+
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Observe all sections for scroll animation
+            document.querySelectorAll('.section').forEach(section => {
+                observer.observe(section);
+            });
+
+            // Set initial max-height for sections
+            document.querySelectorAll('.section-content').forEach(content => {
+                content.style.maxHeight = content.scrollHeight + 'px';
+            });
+
+            // Telegram WebApp integration
+            if (window.Telegram && window.Telegram.WebApp) {
+                const tg = window.Telegram.WebApp;
+                tg.ready();
+                tg.expand();
+            }
+        });
+    </script>
+</body>
+</html>
